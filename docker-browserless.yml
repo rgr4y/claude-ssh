@@ -1,0 +1,72 @@
+services:
+  browserless-0:
+    image: ghcr.io/browserless/multi:latest
+    container_name: browserless-0
+    shm_size: 2g
+    restart: unless-stopped
+    ports:
+      - "7500:3000"
+    environment:
+      - TOKEN=${TOKEN}
+      - PROXY=http://${PROXY_SERVER}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3000/json/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  browserless-1:
+    image: ghcr.io/browserless/chromium
+    container_name: browserless-1
+    shm_size: 2g
+    #restart: unless-stopped
+    ports:
+      - "7501:3000"
+    environment:
+      - TOKEN=${TOKEN}
+      - PROXY=http://${PROXY_SERVER}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3000/json/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  browserless-2:
+    image: ghcr.io/browserless/chromium
+    container_name: browserless-2
+    shm_size: 2g
+    #restart: unless-stopped
+    ports:
+      - "7502:3000"
+    environment:
+      - TOKEN=${TOKEN}
+      - PROXY=http://${PROXY_SERVER}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:3000/json/version"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 5s
+
+  warmup:
+    image: curlimages/curl:latest
+    container_name: browserless-warmup
+    depends_on:
+      browserless-0:
+        condition: service_healthy
+      browserless-1:
+        condition: service_healthy
+      browserless-2:
+        condition: service_healthy
+    network_mode: host
+    restart: "no"
+    command: >
+      sh -c '
+        for port in 7500 7501 7502; do
+          echo "Warming up browserless on port $$port...";
+          curl -sf -X POST "http://localhost:$$port/content" -H "Content-Type: application/json" -d "{\"url\":\"https://ip.me\"}" | head -c 200;
+          echo "";
+        done
+      '

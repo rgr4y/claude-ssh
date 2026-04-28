@@ -1,0 +1,23 @@
+services:
+  claude-ssh:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        MY_USER: ${MY_USER:-rob}
+    image: ghcr.io/rgr4y/claude-ssh:latest
+    container_name: claude-ssh
+    hostname: claude-ssh
+    privileged: false
+    env_file:
+      - .env
+    environment:
+      - SSH_KEY=${SSH_KEY:-ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINHn4Wbll9ZwE4RqsRL7rCtmLMDUS5vR4K7d5PDAmnlg rob@Sebastian.local}
+    volumes:
+      - ./workspace:/home/${MY_USER:-rob}/workspace:rw
+      - ./.claude:/home/${MY_USER:-rob}/.claude:rw
+    ports:
+      - '2222:22'
+      - '5174:5174'
+      - '3001:3001'
+    restart: unless-stopped
