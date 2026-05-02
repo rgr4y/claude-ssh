@@ -15,7 +15,7 @@ RUN rm -f /etc/apt/apt.conf.d/docker-clean; \
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt/lists,sharing=locked \
     apt-get update && apt-get install -y --no-install-recommends \
-    openssh-server sudo vim-nox git bash zsh \
+    openssh-server sudo vim-nox git bash zsh locales \
     curl gnupg2 software-properties-common \
     apt-transport-https ca-certificates \
     procps htop iftop iotop btop tree screen genisoimage \
@@ -26,7 +26,11 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     tini file atop m4 iperf3 podman \
     php gh eza \
     wireguard wireguard-tools \
-    && apt-get autoremove -y
+    && apt-get autoremove -y \
+    && locale-gen en_US.UTF-8
+
+ENV LANG=en_US.UTF-8
+ENV LC_ALL=en_US.UTF-8
 
 RUN yes | unminimize || true
 
@@ -99,6 +103,7 @@ RUN curl -fsSL https://bun.sh/install | bash
 RUN curl -fsSL https://pyenv.run | bash
 
 # ---- Switch back to root for system config ----
+USER root
 # ---- Scripts + custom files ----
 ADD run.sh /run.sh
 RUN chmod +x /*.sh \
