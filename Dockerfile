@@ -1,4 +1,4 @@
-FROM ubuntu:24.04
+FROM ubuntu:26.04
 LABEL maintainer="Rob Vella <me@robvella.com>"
 
 ARG MY_USER=rob
@@ -22,7 +22,7 @@ RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     rsync rclone dialog util-linux toilet figlet \
     command-not-found dnsutils iputils-ping iproute2 net-tools \
     pigz netcat-openbsd ncat nmap \
-    less jq ripgrep fzf tcpdump lsof unzip wget pv aria2 \
+    less jq ripgrep fzf fd-find tcpdump lsof unzip wget pv aria2 \
     tini file atop m4 iperf3 podman \
     php gh eza \
     wireguard wireguard-tools \
